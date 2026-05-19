@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeightTracker Pro</title>
+  <style>
+    :root {
+      --bg: #0b0e1a;
+      --surface: #131827;
+      --card: #1a2035;
+      --card2: #1e2540;
+      --border: rgba(255,255,255,0.07);
+      --accent: #6c63ff;
+      --accent2: #3ecfcf;
+      --text: #e8eaf6;
+      --text-muted: #8892b0;
+      --green: #2dd4a0;
+      --yellow: #f5c842;
+      --orange: #f97316;
+      --red: #ef4444;
+      --blue: #60a5fa;
+      --purple: #a78bfa;
+      --input-bg: rgba(255,255,255,0.05);
+      --input-border: rgba(255,255,255,0.12);
+      --radius: 16px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(108,99,255,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(62,207,207,0.08) 0%, transparent 50%);
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #0f1324 0%, #1a1035 50%, #0f1a24 100%);
+      border-bottom: 1px solid rgba(108,99,255,0.2);
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+    }
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+    .header-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; box-shadow: 0 4px 16px rgba(108,99,255,0.4);
+    }
+    .header-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+    .header-title span { background: linear-gradient(135deg, #fff, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 10px; }
+    .btn-share {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 10px;
+      border: 1px solid rgba(108,99,255,0.4);
+      background: rgba(108,99,255,0.15);
+      color: var(--text); cursor: pointer; font-size: 0.85rem; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-share:hover { background: rgba(108,99,255,0.3); border-color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    .main { max-width: 1280px; margin: 0 auto; padding: 32px 24px; display: grid; gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0.7;
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 24px; letter-spacing: 0.3px;
+    }
+    .card-title .icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .icon-purple { background: rgba(108,99,255,0.2); }
+    .icon-teal { background: rgba(62,207,207,0.2); }
+    .icon-green { background: rgba(45,212,160,0.2); }
+    .icon-orange { background: rgba(249,115,22,0.2); }
+    .icon-blue { background: rgba(96,165,250,0.2); }
+
+    /* ── FORM ELEMENTS ── */
+    .form-group { margin-bottom: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.8px; }
+    input, select {
+      width: 100%; padding: 12px 15px; border-radius: 10px;
+      background: var(--input-bg); border: 1px solid var(--input-border);
+      color: var(--text); font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none; appearance: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+    }
+    select option { background: var(--card2); }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.5; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 12px 24px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      border: none; transition: all 0.2s; letter-spacing: 0.3px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(108,99,255,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.5); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-teal {
+      background: linear-gradient(135deg, var(--accent2), #06b6d4);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(62,207,207,0.3);
+    }
+    .btn-teal:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(62,207,207,0.45); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.05); color: var(--text-muted);
+      border: 1px solid var(--input-border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+    .btn-danger {
+      background: rgba(239,68,68,0.15); color: #f87171;
+      border: 1px solid rgba(239,68,68,0.25);
+    }
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+    .btn-sm { padding: 8px 16px; font-size: 0.82rem; }
+    .btn-full { width: 100%; }
+
+    /* ── BMI GAUGE ── */
+    .gauge-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 8px 0;
+    }
+    #bmi-gauge {
+      width: 100%;
+      max-width: 340px;
+      filter: drop-shadow(0 4px 20px rgba(108,99,255,0.2));
+    }
+    .gauge-needle { transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bmi-display {
+      text-align: center;
+      margin-top: 4px;
+    }
+    .bmi-value-big {
+      font-size: 3rem; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, #fff, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .bmi-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+    .bmi-category-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700;
+      margin-top: 12px;
+      letter-spacing: 0.3px;
+    }
+    .cat-underweight { background: rgba(96,165,250,0.2); color: #93c5fd; border: 1px solid rgba(96,165,250,0.3); }
+    .cat-normal      { background: rgba(45,212,160,0.2); color: #6ee7b7; border: 1px solid rgba(45,212,160,0.3); }
+    .cat-overweight  { background: rgba(245,200,66,0.2); color: #fde68a; border: 1px solid rgba(245,200,66,0.3); }
+    .cat-obese       { background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.3); }
+    .cat-super       { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+    .message-box {
+      margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+      background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.2);
+      font-size: 0.88rem; color: #c4c9e8; line-height: 1.55;
+      font-style: italic; text-align: center;
+    }
+
+    /* ── ZONE LEGEND ── */
+    .zone-legend {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: center; margin-top: 14px;
+    }
+    .zone-item {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 0.74rem; color: var(--text-muted);
+    }
+    .zone-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── STATS ROW ── */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    .stat-box {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 12px; text-align: center;
+    }
+    .stat-val { font-size: 1.4rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+    /* ── CALORIE TRACKER ── */
+    .cal-total-display {
+      text-align: center; padding: 20px;
+      background: rgba(255,255,255,0.03); border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .cal-total-num {
+      font-size: 2.8rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cal-total-lbl { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+    .cal-input-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .cal-input-row input { flex: 1; }
+    .cal-log {
+      max-height: 200px; overflow-y: auto;
+      padding-right: 4px;
+    }
+    .cal-log::-webkit-scrollbar { width: 4px; }
+    .cal-log::-webkit-scrollbar-track { background: transparent; }
+    .cal-log::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+    .cal-entry {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 9px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      margin-bottom: 7px; font-size: 0.88rem;
+      animation: slideIn 0.25s ease;
+    }
+    .cal-entry-name { color: var(--text); flex: 1; }
+    .cal-entry-kcal { font-weight: 700; color: var(--yellow); margin: 0 10px; }
+    .cal-entry-del {
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .cal-entry-del:hover { color: var(--red); }
+    .cal-footer { display: flex; gap: 10px; margin-top: 14px; }
+
+    /* ── TDEE ── */
+    .tdee-results { margin-top: 20px; }
+    .tdee-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .tdee-row-label { font-size: 0.85rem; color: var(--text-muted); }
+    .tdee-row-val { font-size: 1rem; font-weight: 800; }
+    .tdee-row.highlight { background: rgba(108,99,255,0.1); border-color: rgba(108,99,255,0.25); }
+    .tdee-row.highlight .tdee-row-label { color: #c4bef8; }
+    .tdee-row.highlight .tdee-row-val { color: #a78bfa; }
+    .tdee-row.loss-ag .tdee-row-val { color: #f87171; }
+    .tdee-row.loss-nm .tdee-row-val { color: #fdba74; }
+    .tdee-row.gain-nm .tdee-row-val { color: #86efac; }
+    .tdee-row.gain-ag .tdee-row-val { color: #4ade80; }
+    .tdee-row.bmr .tdee-row-val { color: var(--text-muted); font-size: 0.95rem; }
+    .tdee-separator { text-align: center; font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 12px 0 8px; }
+    .tdee-tag {
+      display: inline-block; font-size: 0.68rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-left: 8px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* ── HISTORY ── */
+    .history-filters {
+      display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .history-empty {
+      text-align: center; padding: 40px 20px; color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .history-empty .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    thead tr { border-bottom: 1px solid var(--border); }
+    th { padding: 10px 14px; text-align: left; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.7px; }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.025); }
+    .tbl-wrap { overflow-x: auto; }
+    .tbl-wrap::-webkit-scrollbar { height: 4px; }
+    .tbl-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+    .time-badge {
+      display: inline-flex; padding: 3px 10px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 600; text-transform: capitalize;
+    }
+    .time-morning   { background: rgba(253,224,71,0.15); color: #fde047; }
+    .time-afternoon { background: rgba(249,115,22,0.15); color: #fb923c; }
+    .time-evening   { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+
+    /* ── MISC ── */
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .card { animation: fadeUp 0.4s ease both; }
+    .card:nth-child(2) { animation-delay: 0.05s; }
+    .card:nth-child(3) { animation-delay: 0.1s; }
+
+    .success-toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: linear-gradient(135deg, #1e2540, #252d4a);
+      border: 1px solid rgba(45,212,160,0.3);
+      color: #6ee7b7; padding: 12px 20px; border-radius: 12px;
+      font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      display: flex; align-items: center; gap: 8px;
+      z-index: 1000; opacity: 0; transform: translateY(10px);
+      transition: all 0.25s; pointer-events: none;
+    }
+    .success-toast.show { opacity: 1; transform: translateY(0); }
+
+    .section-hint {
+      font-size: 0.78rem; color: var(--text-muted);
+      margin-top: -14px; margin-bottom: 18px; line-height: 1.5;
+    }
+
+    .input-unit {
+      position: relative;
+    }
+    .input-unit input { padding-right: 44px; }
+    .input-unit::after {
+      content: attr(data-unit);
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      font-size: 0.8rem; color: var(--text-muted); pointer-events: none;
+    }
+
+    /* Gender toggle */
+    .gender-toggle {
+      display: flex; gap: 0; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--input-border); background: var(--input-bg);
+    }
+    .gender-toggle input[type="radio"] { display: none; }
+    .gender-toggle label {
+      flex: 1; padding: 11px 0; text-align: center;
+      cursor: pointer; font-size: 0.88rem; font-weight: 600;
+      color: var(--text-muted); transition: all 0.2s;
+      margin: 0; text-transform: none; letter-spacing: 0;
+    }
+    .gender-toggle input[type="radio"]:checked + label {
+      background: rgba(108,99,255,0.25); color: var(--text);
+    }
+
+    .footer {
+      text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.8rem;
+    }
+    .footer a { color: var(--accent2); text-decoration: none; }
+
+    .no-entry { color: var(--text-muted); font-style: italic; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-icon">⚖️</div>
+    <div>
+      <div class="header-title"><span>WeightTracker Pro</span></div>
+      <div class="header-sub">Track · Analyze · Achieve</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-share" onclick="shareApp()">
+      <span>🔗</span> Share
+    </button>
+    <button class="btn-share" onclick="exportData()" style="border-color:rgba(62,207,207,0.4);background:rgba(62,207,207,0.1);">
+      <span>💾</span> Export
+    </button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ROW 1: Weight Entry | BMI Gauge -->
+  <div class="grid-2">
+
+    <!-- Weight Entry Card -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon icon-purple">📏</div>
+        Log Your Measurement
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="entry-date">
+        </div>
+        <div class="form-group">
+          <label>Time of Day</label>
+          <select id="entry-time">
+            <option value="morning">🌅 Morning</option>
+            <option value="afternoon">☀️ Afternoon</option>
+            <option value="evening">🌙 Evening</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Weight</label>
+          <div class="input-unit" data-unit="kg">
+            <input type="number" id="entry-weight" placeholder="e.g. 72.50" step="0.01" min="20" max="300">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Height (for BMI)</label>
+          <div class="input-unit" data-unit="cm">
+            <input type="number" id="entry-height" placeholder="e.g. 175" step="0.1" min="100" max="250">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <input type="text" id="entry-notes" placeholder="How are you feeling today?">
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="logEntry()">
+        ➕ Log Measurement
+      </button>
+    </div>
+
+    <!-- BMI Gauge Card -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon icon-teal">🎯</div>
+        BMI Gauge
+      </div>
+
+      <div class="gauge-wrap">
+        <svg id="bmi-gauge" viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background arc -->
+          <path id="arc-bg" d="" stroke="#1e2845" stroke-width="28" fill="none" stroke-linecap="round"/>
+
+          <!-- Zone arcs -->
+          <path id="arc-underweight" d="" stroke="#3b82f6" stroke-width="28" fill="none" stroke-linecap="butt" opacity="0.85"/>
+          <path id="arc-normal"      d="" stroke="#22c55e" stroke-width="28" fill="none" stroke-linecap="butt" opacity="0.85"/>
+          <path id="arc-overweight"  d="" stroke="#eab308" stroke-width="28" fill="none" stroke-linecap="butt" opacity="0.85"/>
+          <path id="arc-obese"       d="" stroke="#f97316" stroke-width="28" fill="none" stroke-linecap="butt" opacity="0.85"/>
+          <path id="arc-super"       d="" stroke="#ef4444" stroke-width="28" fill="none" stroke-linecap="round" opacity="0.85"/>
+
+          <!-- Tick marks & labels -->
+          <g id="gauge-ticks" fill="none"></g>
+
+          <!-- Needle group -->
+          <g id="needle-group" transform="translate(180, 185)">
+            <!-- Needle shadow -->
+            <line x1="0" y1="0" x2="0" y2="-118" stroke="rgba(0,0,0,0.3)" stroke-width="5" stroke-linecap="round"/>
+            <!-- Needle -->
+            <line id="gauge-needle" x1="0" y1="8" x2="0" y2="-118" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <!-- Hub -->
+            <circle cx="0" cy="0" r="9" fill="#1a2035" stroke="white" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="4" fill="white"/>
+          </g>
+        </svg>
+
+        <!-- Zone legend -->
+        <div class="zone-legend">
+          <div class="zone-item"><div class="zone-dot" style="background:#3b82f6"></div> Underweight</div>
+          <div class="zone-item"><div class="zone-dot" style="background:#22c55e"></div> Normal</div>
+          <div class="zone-item"><div class="zone-dot" style="background:#eab308"></div> Overweight</div>
+          <div class="zone-item"><div class="zone-dot" style="background:#f97316"></div> Obese</div>
+          <div class="zone-item"><div class="zone-dot" style="background:#ef4444"></div> Super Obese</div>
+        </div>
+
+        <!-- BMI values display -->
+        <div class="bmi-display" style="margin-top:16px;">
+          <div class="bmi-value-big" id="bmi-number">—</div>
+          <div class="bmi-label">Body Mass Index</div>
+          <div id="bmi-category-badge" style="margin-top:10px;"></div>
+        </div>
+
+        <div id="bmi-message" class="message-box" style="display:none; max-width: 340px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick Stats (shown after first entry) -->
+  <div id="quick-stats" style="display:none;">
+    <div class="grid-3">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-current" style="color:var(--accent2)">—</div>
+        <div class="stat-lbl">Current Weight (kg)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-lowest" style="color:var(--green)">—</div>
+        <div class="stat-lbl">Lowest Recorded</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-change" style="color:var(--purple)">—</div>
+        <div class="stat-lbl">Change (last 7 days)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Calorie Tracker | TDEE -->
+  <div class="grid-2">
+
+    <!-- Calorie Tracker Card -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon icon-orange">🍽️</div>
+        Daily Caloric Intake
+      </div>
+      <p class="section-hint">Log everything you eat and drink. Resets daily for a fresh start.</p>
+
+      <div class="cal-total-display">
+        <div class="cal-total-num" id="cal-total">0</div>
+        <div class="cal-total-lbl">Total Calories Today (kcal)</div>
+      </div>
+
+      <div class="cal-input-row">
+        <input type="text" id="cal-name" placeholder="Food / drink name" style="flex:1.6">
+        <div class="input-unit" data-unit="kcal" style="flex:1; display:flex; align-items:stretch; flex-direction:column;">
+          <input type="number" id="cal-amount" placeholder="Calories" min="0" step="1">
+        </div>
+      </div>
+      <button class="btn btn-teal btn-full" onclick="addCalories()" style="margin-bottom:16px;">
+        ➕ Add Entry
+      </button>
+
+      <div class="divider"></div>
+      <div class="cal-log" id="cal-log">
+        <div style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding: 16px 0;">No entries yet. Start logging!</div>
+      </div>
+
+      <div class="cal-footer">
+        <button class="btn btn-danger btn-sm" onclick="resetCalories()" style="flex:1;">
+          🔄 Reset for Next Day
+        </button>
+      </div>
+    </div>
+
+    <!-- TDEE Calculator Card -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon icon-green">🔥</div>
+        TDEE Calculator
+      </div>
+      <p class="section-hint">Mifflin-St Jeor Formula — calculates your Total Daily Energy Expenditure.</p>
+
+      <div class="form-group">
+        <label>Biological Sex</label>
+        <div class="gender-toggle">
+          <input type="radio" name="tdee-gender" id="gender-m" value="male" checked>
+          <label for="gender-m">♂ Male</label>
+          <input type="radio" name="tdee-gender" id="gender-f" value="female">
+          <label for="gender-f">♀ Female</label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Age</label>
+          <div class="input-unit" data-unit="yrs">
+            <input type="number" id="tdee-age" placeholder="25" min="10" max="120">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Height</label>
+          <div class="input-unit" data-unit="cm">
+            <input type="number" id="tdee-height" placeholder="175" min="100" max="250">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Weight</label>
+        <div class="input-unit" data-unit="kg">
+          <input type="number" id="tdee-weight" placeholder="70.00" step="0.1" min="20" max="300">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Activity Level</label>
+        <select id="tdee-activity">
+          <option value="1.2">Sedentary (little/no exercise)</option>
+          <option value="1.375">Lightly Active (1–3 days/week)</option>
+          <option value="1.55" selected>Moderately Active (3–5 days/week)</option>
+          <option value="1.725">Very Active (6–7 days/week)</option>
+          <option value="1.9">Super Active (physical job + exercise)</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="calcTDEE()">
+        🔥 Calculate TDEE
+      </button>
+
+      <div class="tdee-results" id="tdee-results" style="display:none;">
+        <div class="divider"></div>
+
+        <div class="tdee-row bmr">
+          <div class="tdee-row-label">🛌 BMR at Rest</div>
+          <div class="tdee-row-val" id="tdee-bmr">—</div>
+        </div>
+
+        <div class="tdee-row highlight">
+          <div class="tdee-row-label">⚡ Maintenance Calories</div>
+          <div class="tdee-row-val" id="tdee-maintain">—</div>
+        </div>
+
+        <div class="tdee-separator">── Weight Loss ──</div>
+
+        <div class="tdee-row loss-ag">
+          <div class="tdee-row-label">
+            ⬇ Aggressive Loss
+            <span class="tdee-tag" style="background:rgba(239,68,68,0.15);color:#f87171;">−0.5 kg/week</span>
+          </div>
+          <div class="tdee-row-val" id="tdee-loss-ag">—</div>
+        </div>
+        <div class="tdee-row loss-nm">
+          <div class="tdee-row-label">
+            ↘ Moderate Loss
+            <span class="tdee-tag" style="background:rgba(249,115,22,0.15);color:#fdba74;">−0.25 kg/week</span>
+          </div>
+          <div class="tdee-row-val" id="tdee-loss-nm">—</div>
+        </div>
+
+        <div class="tdee-separator">── Weight Gain ──</div>
+
+        <div class="tdee-row gain-nm">
+          <div class="tdee-row-label">
+            ↗ Moderate Gain
+            <span class="tdee-tag" style="background:rgba(134,239,172,0.15);color:#86efac;">+0.25 kg/week</span>
+          </div>
+          <div class="tdee-row-val" id="tdee-gain-nm">—</div>
+        </div>
+        <div class="tdee-row gain-ag">
+          <div class="tdee-row-label">
+            ⬆ Aggressive Gain
+            <span class="tdee-tag" style="background:rgba(74,222,128,0.15);color:#4ade80;">+0.5 kg/week</span>
+          </div>
+          <div class="tdee-row-val" id="tdee-gain-ag">—</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: History -->
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon icon-blue">📋</div>
+        Measurement History
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearHistory()" style="font-size:0.8rem;">
+        🗑 Clear All
+      </button>
+    </div>
+
+    <div id="history-container">
+      <div class="history-empty">
+        <div class="empty-icon">📊</div>
+        <div>No measurements logged yet.</div>
+        <div style="margin-top:6px;color:var(--text-muted);font-size:0.82rem;">Add your first entry above to get started!</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="footer">
+  WeightTracker Pro &nbsp;·&nbsp; Data stored locally in your browser &nbsp;·&nbsp; <a href="#">Privacy-first</a>
+</div>
+
+<!-- Toast -->
+<div class="success-toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const MESSAGES = {
+  underweight: [
+    "Your body is craving nourishment — it's time to fuel up and thrive! 🌱",
+    "You're running on empty. Adding more healthy calories will transform how you feel! 💪",
+    "Your weight is below the healthy range. Let's build strength and energy together! 🔋",
+    "Your body deserves more fuel. Small, consistent meals can make a big difference! 🍽️",
+    "Being underweight can affect immunity and energy levels. Time to nourish yourself! 🥗",
+    "You're lighter than ideal — let's work on building a healthier, stronger you! 🏋️",
+    "Your metabolism needs more fuel to keep you at your best. Don't skip those meals! 🍳",
+    "Every cell in your body is asking for more energy. Listen to it — eat well! 🌟",
+    "Gaining just a little weight could significantly boost your health and vitality! ⚡",
+    "Your body has incredible potential — give it the nutrition it needs to shine! 🌈",
+  ],
+  normal: [
+    "Fantastic! You're in the healthy weight range. Keep up the great work! 🌟",
+    "Your BMI is right where it should be. You're absolutely crushing it! 💪",
+    "Healthy weight achieved! Your body is in great balance — maintain those habits! ✅",
+    "You're in the golden zone! Keep eating well and staying active! 🏆",
+    "Perfect balance! Your dedication to health is clearly paying off! 🎯",
+    "Your weight is ideal for your height. Keep being the healthy rockstar you are! 🎸",
+    "In the healthy range and thriving! Whatever you're doing, don't stop! 🚀",
+    "Your health game is strong! A normal BMI means your habits are spot-on! 🔥",
+    "You're living proof that consistency pays off. Your body is in great shape! 💎",
+    "Healthy weight = healthy life! You're doing everything right! 🌿",
+  ],
+  overweight: [
+    "You're slightly above the healthy range, but small changes can make a big difference! 🌅",
+    "A few healthy tweaks to your routine can bring you back to your ideal zone! 🎯",
+    "Your weight is a bit high, but you're closer to your goal than you think! 💫",
+    "Small steps lead to big changes. Start with one healthy habit today! 👟",
+    "You've got this! A little more movement and mindful eating will get you there! 🏃",
+    "Being overweight is just a temporary chapter. The next chapter starts today! 📖",
+    "Your goal weight is within reach. Focus on progress, not perfection! 🏅",
+    "Every healthy choice you make today is an investment in tomorrow's you! 💰",
+    "You're on the journey — now it's time to level up your health habits! ⬆️",
+    "A healthier weight is possible with consistency. You have everything you need! 🌻",
+  ],
+  obese: [
+    "Your health journey starts now. Small daily changes add up to big results! 🌄",
+    "It's not about where you are, but where you're going. Start moving forward today! 🧭",
+    "Your body is resilient. With the right support and habits, change is absolutely possible! 💪",
+    "This is your wake-up call. Take charge of your health and write a new story! ✍️",
+    "You deserve to feel energetic and healthy. Start with one positive change today! ⚡",
+    "The best time to start is now. Your future self will thank you for every effort! 🙏",
+    "Health is a journey, not a destination. Every step in the right direction counts! 👣",
+    "Your body has carried you this far — now give it the care it deserves! 💙",
+    "Reaching out for help is a sign of strength. Consider talking to a nutritionist! 🥼",
+    "Weight loss is possible at any stage. Believe in your ability to transform! 🦋",
+  ],
+  super: [
+    "Your health is worth fighting for. Please reach out to a healthcare professional today! 🏥",
+    "Every journey begins with a single step. Today is your day to start! 👣",
+    "Your body is asking for help — and the good news is that help is available! 💙",
+    "You are more than a number on a scale. Take the first step toward a healthier you! 🌟",
+    "Real change starts with a decision. Make today the day you choose your health! ✊",
+    "Medical support combined with healthy habits can lead to incredible transformations! 🔬",
+    "You deserve a life full of energy and vitality. It starts with one brave choice! 🦅",
+    "Small consistent changes create massive results over time. Start small, stay consistent! 📈",
+    "Please consult with a healthcare provider — they can guide you safely to better health! 🩺",
+    "Your future self is counting on the choices you make today. You've got the power! ⚡",
+  ],
+};
+
+function getRandomMessage(category) {
+  const msgs = MESSAGES[category];
+  return msgs[Math.floor(Math.random() * msgs.length)];
+}
+
+// ── GAUGE SETUP ────────────────────────────────────────────────────────────────
+const CX = 180, CY = 185, R = 148;
+const BMI_MIN = 10, BMI_MAX = 40;
+
+function bmiToAngle(bmi) {
+  const clamped = Math.min(Math.max(bmi, BMI_MIN), BMI_MAX);
+  const t = (clamped - BMI_MIN) / (BMI_MAX - BMI_MIN);
+  return 180 - t * 180; // 180° (left) to 0° (right)
+}
+
+function angleToPoint(cx, cy, r, deg) {
+  const rad = deg * Math.PI / 180;
+  return { x: cx + r * Math.cos(rad), y: cy - r * Math.sin(rad) };
+}
+
+function arcPath(r, startDeg, endDeg) {
+  const s = angleToPoint(CX, CY, r, startDeg);
+  const e = angleToPoint(CX, CY, r, endDeg);
+  const large = startDeg - endDeg > 180 ? 1 : 0;
+  return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
+}
+
+function initGauge() {
+  document.getElementById('arc-bg').setAttribute('d', arcPath(R, 180, 0));
+  // Zones: [bmiStart, bmiEnd, elementId]
+  const zones = [
+    [10, 18.5, 'arc-underweight'],
+    [18.5, 25,  'arc-normal'],
+    [25, 30,    'arc-overweight'],
+    [30, 35,    'arc-obese'],
+    [35, 40,    'arc-super'],
+  ];
+  zones.forEach(([a, b, id]) => {
+    const startDeg = bmiToAngle(a);
+    const endDeg   = bmiToAngle(b);
+    document.getElementById(id).setAttribute('d', arcPath(R, startDeg, endDeg));
+  });
+
+  // Ticks & labels
+  const ticks = [10, 15, 18.5, 20, 25, 30, 35, 40];
+  const tickLabels = { 10:'10', 18.5:'18.5', 25:'25', 30:'30', 35:'35', 40:'40' };
+  const g = document.getElementById('gauge-ticks');
+
+  ticks.forEach(bmi => {
+    const deg = bmiToAngle(bmi);
+    const inner = angleToPoint(CX, CY, R - 20, deg);
+    const outer = angleToPoint(CX, CY, R + 6, deg);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', inner.x.toFixed(1)); line.setAttribute('y1', inner.y.toFixed(1));
+    line.setAttribute('x2', outer.x.toFixed(1)); line.setAttribute('y2', outer.y.toFixed(1));
+    line.setAttribute('stroke', 'rgba(255,255,255,0.35)'); line.setAttribute('stroke-width', '1.5');
+    g.appendChild(line);
+
+    if (tickLabels[bmi]) {
+      const lp = angleToPoint(CX, CY, R + 22, deg);
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', lp.x.toFixed(1)); text.setAttribute('y', lp.y.toFixed(1));
+      text.setAttribute('text-anchor', 'middle'); text.setAttribute('dominant-baseline', 'middle');
+      text.setAttribute('fill', 'rgba(255,255,255,0.5)'); text.setAttribute('font-size', '10');
+      text.setAttribute('font-family', 'system-ui, sans-serif'); text.setAttribute('font-weight', '600');
+      text.textContent = tickLabels[bmi];
+      g.appendChild(text);
+    }
+  });
+}
+
+function setNeedle(bmi) {
+  const deg = bmiToAngle(bmi);
+  // needle is drawn pointing up (90°), so we need to rotate by (90 - deg)
+  const rotateDeg = -(deg - 90);
+  document.getElementById('needle-group').style.transform = `translate(${CX}px, ${CY}px) rotate(${rotateDeg}deg)`;
+  document.getElementById('needle-group').style.transformOrigin = `${CX}px ${CY}px`;
+
+  // Use SVG transform instead
+  document.getElementById('needle-group').setAttribute(
+    'transform',
+    `translate(${CX} ${CY}) rotate(${rotateDeg})`
+  );
+}
+
+initGauge();
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+function loadState() {
+  return {
+    history: JSON.parse(localStorage.getItem('wt_history') || '[]'),
+    calories: JSON.parse(localStorage.getItem('wt_calories') || '{"date":"","entries":[],"total":0}'),
+  };
+}
+function saveHistory(history) {
+  localStorage.setItem('wt_history', JSON.stringify(history));
+}
+function saveCalories(calories) {
+  localStorage.setItem('wt_calories', JSON.stringify(calories));
+}
+
+// ── BMI ───────────────────────────────────────────────────────────────────────
+function calcBMI(weightKg, heightCm) {
+  const hm = heightCm / 100;
+  return weightKg / (hm * hm);
+}
+
+function bmiCategory(bmi) {
+  if (bmi < 18.5) return 'underweight';
+  if (bmi < 25)   return 'normal';
+  if (bmi < 30)   return 'overweight';
+  if (bmi < 35)   return 'obese';
+  return 'super';
+}
+
+const CAT_META = {
+  underweight: { label: 'Underweight',  cls: 'cat-underweight', emoji: '🔵' },
+  normal:      { label: 'Normal Weight', cls: 'cat-normal',      emoji: '🟢' },
+  overweight:  { label: 'Overweight',   cls: 'cat-overweight',  emoji: '🟡' },
+  obese:       { label: 'Obese',        cls: 'cat-obese',       emoji: '🟠' },
+  super:       { label: 'Super Obese',  cls: 'cat-super',       emoji: '🔴' },
+};
+
+function updateBMIDisplay(bmi, category) {
+  const meta = CAT_META[category];
+  document.getElementById('bmi-number').textContent = bmi.toFixed(2);
+
+  const badge = document.getElementById('bmi-category-badge');
+  badge.innerHTML = `<div class="bmi-category-badge ${meta.cls}">${meta.emoji} ${meta.label}</div>`;
+
+  const msgBox = document.getElementById('bmi-message');
+  msgBox.textContent = getRandomMessage(category);
+  msgBox.style.display = 'block';
+
+  setNeedle(bmi);
+}
+
+// ── LOG ENTRY ─────────────────────────────────────────────────────────────────
+function logEntry() {
+  const weight = parseFloat(document.getElementById('entry-weight').value);
+  const height = parseFloat(document.getElementById('entry-height').value);
+  const date   = document.getElementById('entry-date').value;
+  const time   = document.getElementById('entry-time').value;
+  const notes  = document.getElementById('entry-notes').value.trim();
+
+  if (!weight || weight <= 0) return showToast('⚠️ Please enter a valid weight');
+  if (!height || height <= 0) return showToast('⚠️ Please enter a valid height');
+  if (!date)                  return showToast('⚠️ Please select a date');
+
+  const bmi = calcBMI(weight, height);
+  const category = bmiCategory(bmi);
+
+  const entry = {
+    id: Date.now(),
+    date, time, weight: parseFloat(weight.toFixed(2)),
+    height: parseFloat(height.toFixed(1)),
+    bmi: parseFloat(bmi.toFixed(2)),
+    category, notes,
+  };
+
+  const state = loadState();
+  state.history.unshift(entry);
+  saveHistory(state.history);
+
+  updateBMIDisplay(bmi, category);
+  renderHistory(state.history);
+  renderStats(state.history);
+  document.getElementById('quick-stats').style.display = 'block';
+  document.getElementById('entry-notes').value = '';
+
+  showToast('✅ Measurement logged successfully!');
+}
+
+// ── HISTORY RENDER ────────────────────────────────────────────────────────────
+function renderHistory(history) {
+  const container = document.getElementById('history-container');
+  if (!history.length) {
+    container.innerHTML = `<div class="history-empty"><div class="empty-icon">📊</div><div>No measurements logged yet.</div><div style="margin-top:6px;color:var(--text-muted);font-size:0.82rem;">Add your first entry above to get started!</div></div>`;
+    return;
+  }
+
+  const rows = history.map(e => {
+    const meta = CAT_META[e.category];
+    return `<tr>
+      <td>${formatDate(e.date)}</td>
+      <td><span class="time-badge time-${e.time}">${e.time}</span></td>
+      <td style="font-weight:700;color:var(--accent2)">${e.weight.toFixed(2)} kg</td>
+      <td style="color:var(--text-muted);font-size:0.82rem">${e.height.toFixed(1)} cm</td>
+      <td style="font-weight:700">${e.bmi.toFixed(2)}</td>
+      <td><span class="bmi-category-badge ${meta.cls}" style="padding:3px 10px;font-size:0.75rem;margin:0;">${meta.emoji} ${meta.label}</span></td>
+      <td class="no-entry" style="font-size:0.82rem">${e.notes || '—'}</td>
+      <td><button class="cal-entry-del" onclick="deleteEntry(${e.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  container.innerHTML = `<div class="tbl-wrap"><table>
+    <thead><tr>
+      <th>Date</th><th>Time</th><th>Weight</th><th>Height</th><th>BMI</th><th>Category</th><th>Notes</th><th></th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function deleteEntry(id) {
+  const state = loadState();
+  state.history = state.history.filter(e => e.id !== id);
+  saveHistory(state.history);
+  renderHistory(state.history);
+  renderStats(state.history);
+  if (!state.history.length) document.getElementById('quick-stats').style.display = 'none';
+}
+
+function clearHistory() {
+  if (!confirm('Clear all measurement history? This cannot be undone.')) return;
+  saveHistory([]);
+  renderHistory([]);
+  document.getElementById('quick-stats').style.display = 'none';
+  showToast('🗑 History cleared');
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function renderStats(history) {
+  if (!history.length) return;
+  const current  = history[0].weight;
+  const lowest   = Math.min(...history.map(e => e.weight));
+  const weekAgo  = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+  const recent   = history.filter(e => new Date(e.date) >= weekAgo);
+  let change = '—';
+  if (recent.length > 1) {
+    const diff = recent[0].weight - recent[recent.length - 1].weight;
+    change = (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' kg';
+  }
+  document.getElementById('stat-current').textContent = current.toFixed(2) + ' kg';
+  document.getElementById('stat-lowest').textContent  = lowest.toFixed(2) + ' kg';
+  document.getElementById('stat-change').textContent  = change;
+}
+
+// ── CALORIE TRACKER ───────────────────────────────────────────────────────────
+let calState = { entries: [], total: 0 };
+
+function loadCalories() {
+  const saved = JSON.parse(localStorage.getItem('wt_calories') || 'null');
+  const today = new Date().toISOString().split('T')[0];
+  if (saved && saved.date === today) {
+    calState = saved;
+  } else {
+    calState = { date: today, entries: [], total: 0 };
+    saveCaloriesState();
+  }
+  renderCalories();
+}
+
+function saveCaloriesState() {
+  localStorage.setItem('wt_calories', JSON.stringify(calState));
+}
+
+function addCalories() {
+  const nameEl   = document.getElementById('cal-name');
+  const amountEl = document.getElementById('cal-amount');
+  const name   = nameEl.value.trim() || 'Unnamed food';
+  const amount = parseFloat(amountEl.value);
+
+  if (!amount || amount <= 0) return showToast('⚠️ Enter a valid calorie amount');
+
+  calState.entries.push({ id: Date.now(), name, amount: Math.round(amount) });
+  calState.total = calState.entries.reduce((s, e) => s + e.amount, 0);
+  calState.date  = new Date().toISOString().split('T')[0];
+  saveCaloriesState();
+  renderCalories();
+
+  nameEl.value   = '';
+  amountEl.value = '';
+  nameEl.focus();
+}
+
+function deleteCalEntry(id) {
+  calState.entries = calState.entries.filter(e => e.id !== id);
+  calState.total   = calState.entries.reduce((s, e) => s + e.amount, 0);
+  saveCaloriesState();
+  renderCalories();
+}
+
+function resetCalories() {
+  if (!confirm('Reset calorie log for the next day?')) return;
+  calState = { date: new Date().toISOString().split('T')[0], entries: [], total: 0 };
+  saveCaloriesState();
+  renderCalories();
+  showToast('🔄 Calorie log reset for new day!');
+}
+
+function renderCalories() {
+  document.getElementById('cal-total').textContent = calState.total.toLocaleString();
+  const log = document.getElementById('cal-log');
+  if (!calState.entries.length) {
+    log.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:16px 0;">No entries yet. Start logging!</div>`;
+    return;
+  }
+  log.innerHTML = calState.entries.map(e => `
+    <div class="cal-entry">
+      <span class="cal-entry-name">${escHtml(e.name)}</span>
+      <span class="cal-entry-kcal">+${e.amount.toLocaleString()} kcal</span>
+      <button class="cal-entry-del" onclick="deleteCalEntry(${e.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// Allow Enter key in calorie inputs
+document.getElementById('cal-amount').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addCalories();
+});
+document.getElementById('cal-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('cal-amount').focus();
+});
+
+// ── TDEE ──────────────────────────────────────────────────────────────────────
+function calcTDEE() {
+  const age      = parseFloat(document.getElementById('tdee-age').value);
+  const height   = parseFloat(document.getElementById('tdee-height').value);
+  const weight   = parseFloat(document.getElementById('tdee-weight').value);
+  const activity = parseFloat(document.getElementById('tdee-activity').value);
+  const gender   = document.querySelector('input[name="tdee-gender"]:checked').value;
+
+  if (!age || !height || !weight) return showToast('⚠️ Please fill all TDEE fields');
+
+  let bmr;
+  if (gender === 'male') {
+    bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+  } else {
+    bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+  }
+
+  const maintain  = bmr * activity;
+  // 1 kg fat ≈ 7700 kcal
+  // 0.5 kg/week = 3850 kcal/week = 550 kcal/day
+  // 0.25 kg/week = 1925 kcal/week = 275 kcal/day
+  const lossAg = maintain - 550;
+  const lossNm = maintain - 275;
+  const gainNm = maintain + 275;
+  const gainAg = maintain + 550;
+
+  const fmt = n => `${Math.round(n).toLocaleString()} kcal/day`;
+  document.getElementById('tdee-bmr').textContent      = fmt(bmr);
+  document.getElementById('tdee-maintain').textContent = fmt(maintain);
+  document.getElementById('tdee-loss-ag').textContent  = fmt(lossAg);
+  document.getElementById('tdee-loss-nm').textContent  = fmt(lossNm);
+  document.getElementById('tdee-gain-nm').textContent  = fmt(gainNm);
+  document.getElementById('tdee-gain-ag').textContent  = fmt(gainAg);
+
+  document.getElementById('tdee-results').style.display = 'block';
+  showToast('🔥 TDEE calculated!');
+}
+
+// ── SHARE / EXPORT ────────────────────────────────────────────────────────────
+function shareApp() {
+  if (navigator.share) {
+    navigator.share({ title: 'WeightTracker Pro', url: location.href })
+      .catch(() => copyToClipboard(location.href));
+  } else {
+    copyToClipboard(location.href);
+  }
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text)
+    .then(() => showToast('🔗 Link copied to clipboard!'))
+    .catch(() => showToast('📋 Copy this URL to share: ' + text));
+}
+
+function exportData() {
+  const state = loadState();
+  const blob  = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url   = URL.createObjectURL(blob);
+  const a     = document.createElement('a');
+  a.href      = url;
+  a.download  = `weighttracker-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 Data exported!');
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function formatDate(iso) {
+  const [y, m, d] = iso.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[+m-1]} ${+d}, ${y}`;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(function init() {
+  // Set today's date
+  document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
+
+  // Load history
+  const state = loadState();
+  renderHistory(state.history);
+  if (state.history.length) {
+    renderStats(state.history);
+    document.getElementById('quick-stats').style.display = 'block';
+    // Show last BMI
+    const last = state.history[0];
+    updateBMIDisplay(last.bmi, last.category);
+  }
+
+  // Load calories
+  loadCalories();
+})();
+</script>
+</body>
+</html>
